@@ -322,11 +322,11 @@ The starred coefficient C<sub>g</sub>* is named <code>Cg</code> in the script an
 
 ### Insulation coefficients
 
-$A_i=\frac{h_{wi}\Delta t}{C_i}$
+$$A_i=\frac{h_{wi}\Delta t}{C_i}$$
 
-$B_i=\frac{h_{ig}\Delta t}{C_i}$
+$$B_i=\frac{h_{ig}\Delta t}{C_i}$$
 
-$C_i^{\ast}=1+A_i-\frac{A_iB_w}{C_w}+B_i-\frac{B_iA_g}{C_g^{\ast}}$
+$$C_i^{\ast}=1+A_i-\frac{A_iB_w}{C_w}+B_i-\frac{B_iA_g}{C_g^{\ast}}$$
 
 The auxiliary coefficient C<sub>i</sub> (marked with an asterisk) is named <code>Ci</code> in the Python script. It is **dimensionless** and must not be confused with the insulation/casing heat capacity C<sub>i</sub> [J/K].
 
@@ -334,21 +334,21 @@ The auxiliary coefficient C<sub>i</sub> (marked with an asterisk) is named <code
 
 For a compact presentation of the exact implementation, first define two known quantities from the **previous time step**:
 
-$U_{w,j}^{n}=(1-A_w)T_{w,j}^{n}+A_wT_{w,j-1}^{n}$
+$$U_{w,j}^{n}=(1-A_w)T_{w,j}^{n}+A_wT_{w,j-1}^{n}$$
 
-$U_{g,j}^{n}=T_{g,j}^{n}+B_gT_{gr}$
+$$U_{g,j}^{n}=T_{g,j}^{n}+B_gT_{gr}$$
 
 The insulation/casing temperature is solved first:
 
-$T_{i,j}^{n+1}=\frac{T_{i,j}^{n}+(A_i/C_w)U_{w,j}^{n}+(B_i/C_g^{\ast})U_{g,j}^{n}}{C_i^{\ast}}$
+$$T_{i,j}^{n+1}=\frac{T_{i,j}^{n}+(A_i/C_w)U_{w,j}^{n}+(B_i/C_g^{\ast})U_{g,j}^{n}}{C_i^{\ast}}$$
 
 The water/steel temperature is updated next:
 
-$T_{w,j}^{n+1}=\frac{U_{w,j}^{n}+B_wT_{i,j}^{n+1}}{C_w}$
+$$T_{w,j}^{n+1}=\frac{U_{w,j}^{n}+B_wT_{i,j}^{n+1}}{C_w}$$
 
 Finally, the disturbed-ground temperature is updated:
 
-$T_{g,j}^{n+1}=\frac{U_{g,j}^{n}+A_gT_{i,j}^{n+1}}{C_g^{\ast}}$
+$$T_{g,j}^{n+1}=\frac{U_{g,j}^{n}+A_gT_{i,j}^{n+1}}{C_g^{\ast}}$$
 
 The quantities U<sub>w,j</sub> and U<sub>g,j</sub> are **documentation-only abbreviations**, not additional stored Python variables. Substituting their definitions yields the exact expanded update expressions in <code>ThermalPipeModel.py</code>. The axial advection terms use the **previous-step upstream water temperature**.
 

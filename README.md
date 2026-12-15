@@ -316,35 +316,41 @@ $$A_g=\frac{h_{ig}\Delta t}{C_g}$$
 
 $$B_g=\frac{h_{gu}\Delta t}{C_g}$$
 
-$$C_g^{*}=1+A_g+B_g$$
+$$C_g^{\ast}=1+A_g+B_g$$
 
 The starred coefficient C<sub>g</sub>* is named <code>Cg</code> in the script and should be distinguished from the ground heat capacity C<sub>g</sub>.
 
 ### Insulation coefficients
 
-$$A_i=\frac{h_{wi}\Delta t}{C_i}$$
+$A_i=\frac{h_{wi}\Delta t}{C_i}$
 
-$$B_i=\frac{h_{ig}\Delta t}{C_i}$$
+$B_i=\frac{h_{ig}\Delta t}{C_i}$
 
-$$C_i^{*}=1+A_i-\frac{A_iB_w}{C_w}+B_i-\frac{B_iA_g}{C_g^{*}}$$
+$C_i^{\ast}=1+A_i-\frac{A_iB_w}{C_w}+B_i-\frac{B_iA_g}{C_g^{\ast}}$
 
-The starred coefficient C<sub>i</sub>* is named <code>Ci</code> in the script and is different from the insulation/casing heat capacity C<sub>i</sub>.
+The auxiliary coefficient C<sub>i</sub> (marked with an asterisk) is named <code>Ci</code> in the Python script. It is **dimensionless** and must not be confused with the insulation/casing heat capacity C<sub>i</sub> [J/K].
 
 ### Update equations
 
-The script solves the insulation/casing temperature first:
+For a compact presentation of the exact implementation, first define two known quantities from the **previous time step**:
 
-$$T_{i,j}^{n+1}=\frac{T_{i,j}^{n}}{C_i^{*}}+\frac{A_i(1-A_w)T_{w,j}^{n}}{C_i^{*}C_w}+\frac{A_iA_wT_{w,j-1}^{n}}{C_i^{*}C_w}+\frac{B_iT_{g,j}^{n}}{C_i^{*}C_g^{*}}+\frac{B_iB_gT_{gr}}{C_i^{*}C_g^{*}}$$
+$U_{w,j}^{n}=(1-A_w)T_{w,j}^{n}+A_wT_{w,j-1}^{n}$
 
-It then updates water/steel:
+$U_{g,j}^{n}=T_{g,j}^{n}+B_gT_{gr}$
 
-$$T_{w,j}^{n+1}=\frac{(1-A_w)T_{w,j}^{n}+A_wT_{w,j-1}^{n}+B_wT_{i,j}^{n+1}}{C_w}$$
+The insulation/casing temperature is solved first:
 
-Finally, disturbed ground is updated:
+$T_{i,j}^{n+1}=\frac{T_{i,j}^{n}+(A_i/C_w)U_{w,j}^{n}+(B_i/C_g^{\ast})U_{g,j}^{n}}{C_i^{\ast}}$
 
-$$T_{g,j}^{n+1}=\frac{T_{g,j}^{n}+A_gT_{i,j}^{n+1}+B_gT_{gr}}{C_g^{*}}$$
+The water/steel temperature is updated next:
 
-These formulas reproduce the source implementation, including its **previous-step upstream temperature**. They should be used when benchmarking or independently porting the model.
+$T_{w,j}^{n+1}=\frac{U_{w,j}^{n}+B_wT_{i,j}^{n+1}}{C_w}$
+
+Finally, the disturbed-ground temperature is updated:
+
+$T_{g,j}^{n+1}=\frac{U_{g,j}^{n}+A_gT_{i,j}^{n+1}}{C_g^{\ast}}$
+
+The quantities U<sub>w,j</sub> and U<sub>g,j</sub> are **documentation-only abbreviations**, not additional stored Python variables. Substituting their definitions yields the exact expanded update expressions in <code>ThermalPipeModel.py</code>. The axial advection terms use the **previous-step upstream water temperature**.
 
 ### Courant and numerical-diffusion considerations
 
